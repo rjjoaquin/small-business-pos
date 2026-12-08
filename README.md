@@ -13,12 +13,13 @@ cp .env.example .env.local
 
 Set the variables in `.env.local` in the project root. The file name starts with a dot.
 
-| Variable | Required | Requirement |
-| --- | --- | --- |
-| `POS_PIN` | Yes | 8 to 128 characters. Entered on the login screen. |
-| `SESSION_SECRET` | Yes | 32 or more characters. Signs the session cookie and salts the PIN check. |
-| `STORE_NAME` | No | Shown on the login screen and receipts. Up to 40 characters. Default `Shop`. |
-| `DATABASE_PATH` | No | SQLite file path. Default `data/pos.sqlite`. |
+`POS_PIN` is required: 8 to 128 characters.
+
+`SESSION_SECRET` is required: 32 or more characters.
+
+`STORE_NAME` is optional: up to 40 characters, default `Shop`.
+
+`DATABASE_PATH` is optional: default `data/pos.sqlite`.
 
 Generate `SESSION_SECRET` with:
 
