@@ -7,9 +7,9 @@ export default async function SellPage() {
   return (
     <div>
       {products.length === 0 ? (
-        <p className="mb-4 text-muted">
+        <p className="mb-4 text-body-large text-on-surface-variant">
           No products yet.{" "}
-          <Link href="/inventory" className="font-medium text-accent">
+          <Link href="/inventory" className="font-medium text-primary">
             Add inventory
           </Link>
           .

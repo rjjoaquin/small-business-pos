@@ -1,31 +1,33 @@
-import Link from "next/link";
 import { logout } from "@/app/actions";
+import { LogoutIcon } from "@/components/icons";
+import { NavigationTabs } from "@/components/navigation-tabs";
 import { formatCents } from "@/lib/money";
 
-export function Header({ totalCents, saleCount }: { totalCents: number; saleCount: number }) {
+export function Header({
+  storeName,
+  totalCents,
+  saleCount,
+}: {
+  storeName: string;
+  totalCents: number;
+  saleCount: number;
+}) {
   return (
-    <header className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-      <div className="flex items-baseline gap-4">
-        <Link href="/sell" className="text-lg font-semibold">
-          Register
-        </Link>
-        <p className="text-sm text-muted">
-          Today {formatCents(totalCents)} · {saleCount} {saleCount === 1 ? "sale" : "sales"}
-        </p>
-      </div>
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/sell" className="rounded-lg px-3 py-2 hover:bg-white">
-          Sell
-        </Link>
-        <Link href="/inventory" className="rounded-lg px-3 py-2 hover:bg-white">
-          Inventory
-        </Link>
+    <header className="no-print bg-surface">
+      <div className="flex h-16 items-center gap-2 pr-1 pl-4 medium:pr-3 medium:pl-6">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-title-large">{storeName}</p>
+          <p className="truncate text-label-medium text-on-surface-variant">
+            Today {formatCents(totalCents)} · {saleCount} {saleCount === 1 ? "sale" : "sales"}
+          </p>
+        </div>
         <form action={logout}>
-          <button type="submit" className="rounded-lg px-3 py-2 hover:bg-white">
-            Sign out
+          <button type="submit" aria-label="Sign out" title="Sign out" className="icon-button">
+            <LogoutIcon />
           </button>
         </form>
-      </nav>
+      </div>
+      <NavigationTabs />
     </header>
   );
 }

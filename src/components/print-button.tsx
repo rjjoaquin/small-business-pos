@@ -1,8 +1,11 @@
 "use client";
 
+import { PrintIcon } from "@/components/icons";
+
 export function PrintButton() {
   return (
-    <button type="button" onClick={() => window.print()} className="rounded-lg bg-accent px-4 py-2 font-medium text-white">
+    <button type="button" onClick={() => window.print()} className="button button-filled">
+      <PrintIcon />
       Print
     </button>
   );

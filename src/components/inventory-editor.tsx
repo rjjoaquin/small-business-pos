@@ -1,52 +1,55 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 import { addProduct, deleteProduct, saveProduct, type FormState } from "@/app/actions";
+import { DeleteIcon } from "@/components/icons";
+import { Snackbar, type Notice } from "@/components/snackbar";
+import { TextField } from "@/components/text-field";
 import { formatCents } from "@/lib/money";
 import type { Product } from "@/lib/pos";
 
 const initial: FormState = {};
+const NOTICE_DURATION_MS = 4000;
 
 export function InventoryEditor({ products }: { products: Product[] }) {
   const [state, action, pending] = useActionState(addProduct, initial);
   const formRef = useRef<HTMLFormElement>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
 
   useEffect(() => {
     if (state.ok) formRef.current?.reset();
   }, [state]);
 
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), NOTICE_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const showSaved = useCallback(() => setNotice({ text: "Saved.", id: Date.now() }), []);
+
   return (
     <div className="mt-6 flex flex-col gap-6">
-      <form ref={formRef} action={action} className="grid gap-3 rounded-xl border border-line bg-panel p-4 sm:grid-cols-[1fr_8rem_6rem_auto]">
-        <input
-          name="name"
-          aria-label="New product name"
-          required
-          maxLength={60}
-          placeholder="Name"
-          className="rounded-lg border border-line px-3 py-2"
-        />
-        <input
-          name="price"
-          aria-label="New product price"
-          required
-          inputMode="decimal"
-          placeholder="0.00"
-          className="rounded-lg border border-line px-3 py-2"
-        />
-        <input
+      <form
+        ref={formRef}
+        action={action}
+        className="card-outlined grid items-center gap-3 p-4 medium:grid-cols-[1fr_8rem_6rem_auto]"
+      >
+        <TextField label="Name" name="name" aria-label="New product name" required maxLength={60} />
+        <TextField label="Price" name="price" aria-label="New product price" required inputMode="decimal" />
+        <TextField
+          label="Stock"
           name="stock"
           aria-label="New product stock"
           required
           inputMode="numeric"
           defaultValue={0}
-          className="rounded-lg border border-line px-3 py-2"
         />
-        <button type="submit" disabled={pending} className="rounded-lg bg-accent px-4 py-2 font-medium text-white">
+        <button type="submit" disabled={pending} className="button button-filled">
           Add
         </button>
         {state.error ? (
-          <p role="alert" className="text-sm text-danger sm:col-span-4">
+          <p role="alert" className="text-body-medium text-error medium:col-span-4">
             {state.error}
           </p>
         ) : null}
@@ -55,63 +58,71 @@ export function InventoryEditor({ products }: { products: Product[] }) {
       <ul className="flex flex-col gap-3">
         {products.map((product) => (
           <li key={product.id}>
-            <ProductRow product={product} />
+            <ProductRow product={product} onSaved={showSaved} />
           </li>
         ))}
       </ul>
+
+      <Snackbar notice={notice} />
     </div>
   );
 }
 
-function ProductRow({ product }: { product: Product }) {
+function ProductRow({ product, onSaved }: { product: Product; onSaved: () => void }) {
   const [state, action, pending] = useActionState(saveProduct, initial);
   const dollars = `${Math.floor(product.priceCents / 100)}.${String(product.priceCents % 100).padStart(2, "0")}`;
 
+  useEffect(() => {
+    if (state.ok) onSaved();
+  }, [state, onSaved]);
+
   return (
-    <div className="rounded-xl border border-line bg-panel p-4">
-      <form action={action} className="grid gap-3 sm:grid-cols-[1fr_8rem_6rem_auto]">
+    <div className="card-outlined p-4">
+      <form action={action} className="grid items-center gap-3 medium:grid-cols-[1fr_8rem_6rem_auto]">
         <input type="hidden" name="id" value={product.id} />
-        <input
+        <TextField
+          label="Name"
           name="name"
           aria-label={`Name for ${product.name}`}
           required
           maxLength={60}
           defaultValue={product.name}
-          className="rounded-lg border border-line px-3 py-2"
         />
-        <input
+        <TextField
+          label="Price"
           name="price"
           aria-label={`Price for ${product.name}`}
           required
           inputMode="decimal"
           defaultValue={dollars}
-          className="rounded-lg border border-line px-3 py-2"
         />
-        <input
+        <TextField
+          label="Stock"
           name="stock"
           aria-label={`Stock for ${product.name}`}
           required
           inputMode="numeric"
           defaultValue={product.stock}
-          className="rounded-lg border border-line px-3 py-2"
         />
-        <button type="submit" disabled={pending} className="rounded-lg border border-line px-4 py-2">
+        <button type="submit" disabled={pending} className="button button-outlined">
           Save
         </button>
         {state.error ? (
-          <p role="alert" className="text-sm text-danger sm:col-span-4">
+          <p role="alert" className="text-body-medium text-error medium:col-span-4">
             {state.error}
           </p>
         ) : null}
-        {state.ok ? <p className="text-sm text-muted sm:col-span-4">Saved.</p> : null}
       </form>
       <form action={deleteProduct} className="mt-2">
         <input type="hidden" name="id" value={product.id} />
-        <button type="submit" className="text-sm text-danger">
-          Remove {product.name}
+        <button type="submit" className="button button-text max-w-full text-error">
+          <DeleteIcon />
+          <span className="truncate">Remove {product.name}</span>
         </button>
       </form>
-      <p className="mt-2 text-sm text-muted">On the register: {formatCents(product.priceCents)}</p>
+      <p className="mt-2 text-body-medium text-on-surface-variant">
+        On the register: {formatCents(product.priceCents)}
+      </p>
     </div>
   );
 }
