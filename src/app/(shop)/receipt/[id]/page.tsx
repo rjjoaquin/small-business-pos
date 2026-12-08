@@ -11,37 +11,37 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   if (!sale) notFound();
 
   return (
-    <article className="mx-auto max-w-md rounded-2xl border border-line bg-panel p-6">
+    <article className="card-outlined mx-auto max-w-md p-6">
       <header>
-        <h1 className="text-2xl font-semibold">{storeName()}</h1>
-        <p className="mt-1 text-muted">
+        <h1 className="text-headline-small">{storeName()}</h1>
+        <p className="mt-1 text-body-medium text-on-surface-variant">
           {formatTimestamp(sale.createdAt)} · #{sale.id}
         </p>
       </header>
       <table className="mt-6 w-full text-left">
         <tbody>
           {sale.items.map((item, index) => (
-            <tr key={`${item.name}-${index}`} className="border-t border-line">
+            <tr key={`${item.name}-${index}`} className="border-t border-outline-variant">
               <td className="py-3">
-                <div className="font-medium">{item.name}</div>
-                <div className="text-sm text-muted">
+                <div className="text-body-large">{item.name}</div>
+                <div className="text-body-medium text-on-surface-variant">
                   {item.qty} × {formatCents(item.unitPriceCents)}
                 </div>
               </td>
-              <td className="py-3 text-right font-medium">{formatCents(item.lineCents)}</td>
+              <td className="py-3 text-right text-body-large">{formatCents(item.lineCents)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
-          <tr className="border-t border-line">
-            <th className="py-3 text-left text-lg">Total</th>
-            <td className="py-3 text-right text-lg font-semibold">{formatCents(sale.totalCents)}</td>
+          <tr className="border-t border-outline-variant">
+            <th className="py-3 text-left text-title-medium">Total</th>
+            <td className="py-3 text-right text-title-medium">{formatCents(sale.totalCents)}</td>
           </tr>
         </tfoot>
       </table>
       <div className="no-print mt-6 flex gap-3">
         <PrintButton />
-        <Link href="/sell" className="rounded-lg border border-line px-4 py-2">
+        <Link href="/sell" className="button button-outlined">
           New sale
         </Link>
       </div>

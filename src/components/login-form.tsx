@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { login, type FormState } from "@/app/actions";
+import { TextField } from "@/components/text-field";
 
 const initial: FormState = {};
 
@@ -9,12 +10,10 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(login, initial);
 
   return (
-    <form action={action} className="mt-8 flex flex-col gap-3">
-      <label htmlFor="pin" className="text-sm font-medium">
-        PIN
-      </label>
-      <input
+    <form action={action} className="mt-8 flex flex-col gap-4">
+      <TextField
         id="pin"
+        label="PIN"
         name="pin"
         type="password"
         autoFocus
@@ -22,18 +21,9 @@ export function LoginForm() {
         required
         minLength={8}
         maxLength={128}
-        className="rounded-lg border border-line bg-panel px-3 py-3"
+        error={state.error}
       />
-      {state.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.error}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="rounded-lg bg-accent px-4 py-3 font-medium text-white disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className="button button-filled button-medium w-full">
         {pending ? "Checking…" : "Unlock"}
       </button>
     </form>

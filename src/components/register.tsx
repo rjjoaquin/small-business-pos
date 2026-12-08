@@ -3,8 +3,11 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { checkout } from "@/app/actions";
+import { AddIcon, CloseIcon, RemoveIcon, ShoppingCartIcon } from "@/components/icons";
 import { formatCents } from "@/lib/money";
 import type { Product } from "@/lib/pos";
+
+type Line = { product: Product; count: number };
 
 export function Register({ products }: { products: Product[] }) {
   const router = useRouter();
@@ -12,11 +15,14 @@ export function Register({ products }: { products: Product[] }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const lock = useRef(false);
+  const sheet = useRef<HTMLDialogElement>(null);
 
-  const lines = products
+  const lines: Line[] = products
     .filter((product) => (qty[product.id] ?? 0) > 0)
     .map((product) => ({ product, count: qty[product.id] ?? 0 }));
   const total = lines.reduce((sum, line) => sum + line.product.priceCents * line.count, 0);
+  const itemCount = lines.reduce((sum, line) => sum + line.count, 0);
+  const itemLabel = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
 
   function add(product: Product) {
     setError(null);
@@ -54,6 +60,7 @@ export function Register({ products }: { products: Product[] }) {
           return;
         }
         setQty({});
+        sheet.current?.close();
         router.push(`/receipt/${result.saleId}`);
       } finally {
         lock.current = false;
@@ -61,74 +68,158 @@ export function Register({ products }: { products: Product[] }) {
     });
   }
 
+  const cart = (
+    <Cart lines={lines} total={total} error={error} pending={pending} onChange={change} onCharge={charge} />
+  );
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {products.map((product) => (
-          <button
-            key={product.id}
-            type="button"
-            disabled={product.stock < 1}
-            onClick={() => add(product)}
-            className="rounded-xl border border-line bg-panel px-4 py-4 text-left disabled:opacity-50"
-          >
-            <span className="block text-lg font-medium">{product.name}</span>
-            <span className="mt-1 block text-sm text-muted">
-              {formatCents(product.priceCents)} · {product.stock} left
-            </span>
-          </button>
-        ))}
-      </div>
-      <aside className="h-fit rounded-xl border border-line bg-panel p-4">
-        <h2 className="text-lg font-semibold">Cart</h2>
-        {lines.length === 0 ? <p className="mt-3 text-sm text-muted">Tap a product to add it.</p> : null}
-        <ul className="mt-3 flex flex-col gap-3">
-          {lines.map((line) => (
-            <li key={line.product.id} className="flex items-center justify-between gap-3">
-              <div>
-                <div className="font-medium">{line.product.name}</div>
-                <div className="text-sm text-muted">{formatCents(line.product.priceCents * line.count)}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label={`Decrease ${line.product.name}`}
-                  onClick={() => change(line.product, -1)}
-                  className="h-9 w-9 rounded-lg border border-line"
-                >
-                  −
-                </button>
-                <span className="w-6 text-center">{line.count}</span>
-                <button
-                  type="button"
-                  aria-label={`Increase ${line.product.name}`}
-                  onClick={() => change(line.product, 1)}
-                  className="h-9 w-9 rounded-lg border border-line"
-                >
-                  +
-                </button>
-              </div>
-            </li>
+    <div className="pb-28 expanded:pb-0">
+      <div className="grid gap-4 expanded:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="grid grid-cols-2 gap-3 medium:grid-cols-3">
+          {products.map((product) => (
+            <button
+              key={product.id}
+              type="button"
+              disabled={product.stock < 1}
+              onClick={() => add(product)}
+              className="card-outlined state-layer flex cursor-pointer flex-col items-start p-4 text-left disabled:cursor-default disabled:opacity-38"
+            >
+              <span className="text-title-medium">{product.name}</span>
+              <span className="mt-1 text-body-medium text-on-surface-variant">
+                {formatCents(product.priceCents)} · {product.stock} left
+              </span>
+            </button>
           ))}
-        </ul>
-        <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-lg font-semibold">
-          <span>Total</span>
-          <span>{formatCents(total)}</span>
         </div>
+        <aside aria-label="Cart" className="card-outlined hidden h-fit p-4 expanded:block">
+          <h2 className="text-title-large">Cart</h2>
+          {cart}
+        </aside>
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {itemLabel}, total {formatCents(total)}
+      </p>
+
+      <div className="no-print fixed inset-x-0 bottom-0 z-10 flex min-h-20 flex-col justify-center gap-1 bg-surface-container px-4 py-3 expanded:hidden">
         {error ? (
-          <p role="alert" className="mt-3 text-sm text-danger">
+          <p role="alert" className="text-body-medium text-error">
             {error}
           </p>
         ) : null}
-        <button
-          type="button"
-          onClick={charge}
-          disabled={pending || lines.length === 0}
-          className="mt-4 w-full rounded-lg bg-accent px-4 py-3 font-medium text-white disabled:opacity-60"
-        >
-          {pending ? "Recording…" : "Charge"}
-        </button>
-      </aside>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => sheet.current?.showModal()}
+            className="button button-text min-w-0 flex-1 justify-start"
+          >
+            <ShoppingCartIcon />
+            <span className="truncate">
+              {itemLabel} · {formatCents(total)}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={charge}
+            disabled={pending || lines.length === 0}
+            className="button button-filled button-medium"
+          >
+            {pending ? "Recording…" : "Charge"}
+          </button>
+        </div>
+      </div>
+
+      <dialog
+        ref={sheet}
+        aria-label="Cart"
+        className="bottom-sheet no-print"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="px-4 pt-2 pb-6">
+          <div className="flex h-14 items-center justify-between">
+            <h2 className="text-title-large">Cart</h2>
+            <button
+              type="button"
+              aria-label="Close cart"
+              onClick={() => sheet.current?.close()}
+              className="icon-button"
+            >
+              <CloseIcon />
+            </button>
+          </div>
+          {cart}
+        </div>
+      </dialog>
     </div>
+  );
+}
+
+type CartProps = {
+  lines: Line[];
+  total: number;
+  error: string | null;
+  pending: boolean;
+  onChange: (product: Product, delta: number) => void;
+  onCharge: () => void;
+};
+
+function Cart({ lines, total, error, pending, onChange, onCharge }: CartProps) {
+  return (
+    <>
+      {lines.length === 0 ? (
+        <p className="mt-2 text-body-medium text-on-surface-variant">Tap a product to add it.</p>
+      ) : null}
+      <ul className="mt-2 flex flex-col">
+        {lines.map((line) => (
+          <li key={line.product.id} className="flex min-h-18 items-center justify-between gap-3 py-2">
+            <div className="min-w-0">
+              <div className="truncate text-body-large">{line.product.name}</div>
+              <div className="text-body-medium text-on-surface-variant">
+                {formatCents(line.product.priceCents * line.count)}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label={`Decrease ${line.product.name}`}
+                onClick={() => onChange(line.product, -1)}
+                className="icon-button icon-button-outlined"
+              >
+                <RemoveIcon />
+              </button>
+              <span className="w-8 text-center text-title-medium">{line.count}</span>
+              <button
+                type="button"
+                aria-label={`Increase ${line.product.name}`}
+                onClick={() => onChange(line.product, 1)}
+                className="icon-button icon-button-outlined"
+              >
+                <AddIcon />
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2 flex items-center justify-between border-t border-outline-variant pt-4 text-title-large">
+        <span>Total</span>
+        <span>{formatCents(total)}</span>
+      </div>
+      {error ? (
+        <p role="alert" className="mt-3 text-body-medium text-error">
+          {error}
+        </p>
+      ) : null}
+      <button
+        type="button"
+        onClick={onCharge}
+        disabled={pending || lines.length === 0}
+        className="button button-filled button-medium mt-4 w-full"
+      >
+        {pending ? "Recording…" : "Charge"}
+      </button>
+    </>
   );
 }
