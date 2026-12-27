@@ -63,7 +63,7 @@ export function InventoryEditor({ products }: { products: Product[] }) {
         ))}
       </ul>
 
-      <Snackbar notice={notice} />
+      <Snackbar notice={notice} onDismiss={() => setNotice(null)} />
     </div>
   );
 }

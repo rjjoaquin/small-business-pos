@@ -1,4 +1,5 @@
 import { useId, type InputHTMLAttributes } from "react";
+import { ErrorIcon } from "@/components/icons";
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "placeholder"> & {
   label: string;
@@ -20,6 +21,7 @@ export function TextField({ label, error, id, ...inputProps }: TextFieldProps) {
         aria-describedby={error ? supportingId : undefined}
       />
       <label htmlFor={inputId}>{label}</label>
+      {error ? <ErrorIcon className="text-field-trailing-icon" /> : null}
       {error ? (
         <p id={supportingId} role="alert" className="text-field-supporting">
           {error}
