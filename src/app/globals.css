@@ -465,11 +465,12 @@
   }
 
   @media (hover: hover) {
-    .text-field[data-error] input:hover {
+    .text-field[data-error] input:not(:disabled):hover {
       border-color: var(--color-on-error-container);
     }
 
-    .text-field[data-error] input:hover + label {
+    .text-field[data-error] input:not(:disabled):hover + label,
+    .text-field[data-error] input:not(:disabled):hover ~ .text-field-trailing-icon {
       color: var(--color-on-error-container);
     }
   }
