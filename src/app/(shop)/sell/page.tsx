@@ -7,13 +7,12 @@ export default async function SellPage() {
   return (
     <div>
       {products.length === 0 ? (
-        <p className="mb-4 text-body-large text-on-surface-variant">
-          No products yet.{" "}
-          <Link href="/inventory" className="font-medium text-primary">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <p className="text-body-large text-on-surface-variant">No products yet.</p>
+          <Link href="/inventory" className="button button-text">
             Add inventory
           </Link>
-          .
-        </p>
+        </div>
       ) : null}
       <Register products={products} />
     </div>

@@ -82,7 +82,7 @@ export function Register({ products }: { products: Product[] }) {
               type="button"
               disabled={product.stock < 1}
               onClick={() => add(product)}
-              className="card-outlined state-layer flex cursor-pointer flex-col items-start p-4 text-left disabled:cursor-default disabled:opacity-38"
+              className="card-outlined state-layer flex cursor-pointer flex-col items-start p-4 text-left"
             >
               <span className="text-title-medium">{product.name}</span>
               <span className="mt-1 text-body-medium text-on-surface-variant">
@@ -101,7 +101,7 @@ export function Register({ products }: { products: Product[] }) {
         {itemLabel}, total {formatCents(total)}
       </p>
 
-      <div className="no-print fixed inset-x-0 bottom-0 z-10 flex min-h-20 flex-col justify-center gap-1 bg-surface-container px-4 py-3 expanded:hidden">
+      <div className="no-print fixed inset-x-0 bottom-0 z-10 flex min-h-20 flex-col justify-center gap-1 bg-surface-container px-4 py-3 shadow-level2 expanded:hidden">
         {error ? (
           <p role="alert" className="text-body-medium text-error">
             {error}
@@ -138,7 +138,10 @@ export function Register({ products }: { products: Product[] }) {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
       >
-        <div className="px-4 pt-2 pb-6">
+        <div className="flex justify-center pt-4 pb-2" aria-hidden="true">
+          <div className="bottom-sheet-handle" />
+        </div>
+        <div className="px-4 pb-6">
           <div className="flex h-14 items-center justify-between">
             <h2 className="text-title-large">Cart</h2>
             <button
@@ -194,6 +197,7 @@ function Cart({ lines, total, error, pending, onChange, onCharge }: CartProps) {
               <button
                 type="button"
                 aria-label={`Increase ${line.product.name}`}
+                disabled={line.count >= line.product.stock || line.count >= 999}
                 onClick={() => onChange(line.product, 1)}
                 className="icon-button icon-button-outlined"
               >
